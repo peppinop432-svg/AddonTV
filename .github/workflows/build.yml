@@ -1,0 +1,23 @@
+name: Build IPA
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          unzip -q AddonTV.zip
+          cd AddonTV
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project AddonTV.xcodeproj -scheme AddonTV -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/AddonTV.app Payload/
+          zip -qr AddonTV.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AddonTV-ipa
+          path: AddonTV/AddonTV.ipa
